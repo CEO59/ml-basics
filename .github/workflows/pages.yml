@@ -1,0 +1,35 @@
+name: Publish school portal
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'school-portal/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare Pages
+        uses: actions/configure-pages@v5
+      - name: Upload portal files
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: school-portal
+      - name: Publish site
+        id: deployment
+        uses: actions/deploy-pages@v4
